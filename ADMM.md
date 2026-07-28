@@ -43,7 +43,6 @@ $$
 \text{s.t.} \quad & f_i(x) \le b_i,i=1,……,m.
 \end{aligned}
 }
-
 \\其中x=\{x_1,……
 $$
 # 基础知识
@@ -373,7 +372,7 @@ $$
 $$
 
 **对偶问题模型：**
-
+   
 $$
 \boxed{
 \begin{aligned}
@@ -431,7 +430,6 @@ $$
   \text{s.t.}\quad & Ax - b =y
   \end{aligned}
 }
-
 $$
 ## KKT条件
 ## jacobi迭代法
