@@ -82,15 +82,15 @@ $$
 1. 当 $|y_i| > 1$，令 $x_i, y_i$ 同号，则 $x_i y_i - |x_i| = |x_i||y_i| - |x_i| = (|y_i|-1)|x_i| \to \infty$
 2. 当 $|y_i| \le 1$
 
-   $$
-   x_i y_i \le |x_i| |y_i| \le |x_i|
-   $$
+    $$
+    x_i y_i \le |x_i| |y_i| \le |x_i|
+    $$
 
-   $$
-   \therefore (x_i y_i - |x_i|) \le 0
-   $$
+    $$
+    \therefore (x_i y_i - |x_i|) \le 0
+    $$
 
-   $x_i$ 取 $0$ 时取最大值 $0$。
+    $x_i$ 取 $0$ 时取最大值 $0$。
 
 综上：
 
@@ -119,17 +119,17 @@ $$
 
 1. 当 $\|y\|_2 > 1$，令 $x = t \frac{y}{\|y\|_2}$，$t \to \infty$
 
-   $$
-   y^Tx - \|x\|_2 = t(\|y\|_2 - 1) \to \infty
-   $$
+    $$
+    y^Tx - \|x\|_2 = t(\|y\|_2 - 1) \to \infty
+    $$
 
 2. 当 $\|y\|_2 \le 1$
 
-   $$
-   \|x\|_2(\|y\|_2 - 1) \le 0
-   $$
+    $$
+    \|x\|_2(\|y\|_2 - 1) \le 0
+    $$
 
-   $x$ 取 $0$ 时，极大值为 $0$。
+    $x$ 取 $0$ 时，极大值为 $0$。
 
 $$
 \therefore f^*(y) = 
@@ -347,7 +347,7 @@ $$
 
 $$
 \begin{aligned}
-   &= \arg\min_y \left\{ \lambda + \frac{1}{2} \|\lambda z - x\|_2^2 \right\} \\
+    &= \arg\min_y \left\{ \lambda + \frac{1}{2} \|\lambda z - x\|_2^2 \right\} \\
  &= \arg\min_y \left\{ \lambda + \frac{1}{2} (\lambda^2 - 2\lambda \langle z, x \rangle + \|x\|_2^2) \right\}
 \end{aligned}
 $$
