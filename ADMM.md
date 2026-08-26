@@ -18,7 +18,15 @@ Alternating Direction Method of Multipliers 所需知识点
   - [共轭函数](#共轭函数)
     - [求 $1, 2, \\infty$ 范数的共轭函数](#求-1-2-infty-范数的共轭函数)
     - [1, 2, $\\infty$ 范数平方的共轭函数](#1-2-infty-范数平方的共轭函数)
-  - [ADMM](#admm)
+  - [proximal mapping](#proximal-mapping)
+  - [smooth convex f(x),nonsmooth convex g(x)问题求解](#smooth-convex-fxnonsmooth-convex-gx问题求解)
+    - [(1) $\\min\_x f(x)$](#1-min_x-fx)
+    - [(2) $\\min\_x g(x)$](#2-min_x-gx)
+    - [(3) $\\min\_x f(x) + g(x)$](#3-min_x-fx--gx)
+    - [(4) $\\min\_x f(x) + g(x)$](#4-min_x-fx--gx)
+  - [ADMM(Alternating Deriction Method of Multipliers)](#admmalternating-deriction-method-of-multipliers)
+    - [Proximal  ADMM](#proximal--admm)
+    - [Proximal Generalized ADMM](#proximal-generalized-admm)
     - [所用技巧](#所用技巧)
       - [$x^{k+1}$ 一次项合并到二次项](#xk1-一次项合并到二次项)
       - [proximal mapping 中函数换为 $1,2,\\infty$ 范数怎么求](#proximal-mapping-中函数换为-12infty-范数怎么求)
@@ -26,15 +34,16 @@ Alternating Direction Method of Multipliers 所需知识点
       - [p范数的对偶范数为q范数](#p范数的对偶范数为q范数)
   - [对偶](#对偶)
     - [通过共轭函数将原问题化为对偶问题，再化为原问题](#通过共轭函数将原问题化为对偶问题再化为原问题)
-    - [例1](#例1)
+  - [$$](#)
+      - [例 1](#例-1)
+      - [例 2](#例-2)
   - [KKT条件](#kkt条件)
   - [jacobi迭代法](#jacobi迭代法)
 
 
 ## 优化问题的定义
-
-## 凸优化问题定义：
 **模型**
+
 
 $$
 \boxed{
@@ -46,6 +55,8 @@ $$
 $$
 
 其中 $x = \{x_1, \ldots, x_n\}$。
+## 凸优化问题定义：
+
 
 # 基础知识
 ## 仿射集，凸集，凸锥
@@ -167,7 +178,7 @@ $$
 ---
 ### 1, 2, $\infty$ 范数平方的共轭函数
 
-共轭函数定义为：
+定义$f^*(y)$为：
 
 $$
 f^*(y) = \sup_x \left\{ y^Tx - \frac{1}{2}\|x\|^2 \right\}
@@ -179,8 +190,7 @@ $$
 y^Tx \le \|y\|_* \|x\|
 $$
 
-> **【补充：对偶范数放缩推导】**
-> 
+> 注：
 > 由对偶范数的定义：
 > 
 > $$
@@ -193,7 +203,7 @@ $$
 > y^Tv \le \sup_{\|x\| \le 1} \{y^Tx\} = \|y\|_*
 > $$
 > 
-> 即 $y^T \left( \frac{x}{\|x\|} \right) \le \|y\|_*$，从而有：
+> 即 $y^T \left( \frac{x}{\|x\|} \right) \le \|y\|_*$，则：
 > 
 > $$
 > y^Tx \le \|y\|_* \|x\|
@@ -266,9 +276,153 @@ $$
 \therefore f^*(y) = \frac{1}{2}\|y\|_*^2
 $$
 
-## ADMM
-**模型：**
+## proximal mapping
+定义：
+## smooth convex f(x),nonsmooth convex g(x)问题求解
+* * $f(x)$: smooth convex
+* * $g(x)$: nonsmooth convex
+### (1) $\min_x f(x)$
 
+**求导梯度**: 
+$$ \nabla f(x) = 0 \iff -c\nabla f(x) = 0 \iff x = x - c\nabla f(x) \implies x_{k+1} = x_k - c\nabla f(x) $$
+
+**GD (Gradient Descent)**: 
+$$ x_{k+1} = x_k - a_k \nabla f(x_k) $$
+
+---
+
+### (2) $\min_x g(x)$
+
+
+次梯度定义: 
+
+$$\partial g(x) = \left\{ x^* \;\middle\vert{}\; g(y) \ge g(x) + \langle x^*, y-x \rangle,\; \forall y \in \text{dom}\, g \right\}$$
+
+**求次梯度**: 
+
+$$ 0 \in \partial g(x) \iff 0 \in c\partial g(x) \iff x \in x + c\partial g(x) \iff x \in \left(\frac{1}{c} + \partial g\right)(x) $$
+
+$$ \iff x = (I + c\partial g)^{-1} （x） \iff x_{k+1} = (I + c\partial g)^{-1} （x_k） $$
+
+----
+
+**$x_{k+1}$ 迭代式如何求：PPA (Proximal Point Algorithm)**:
+$$ x_{k+1} = \arg\min_x \left\{ g(x) + \frac{1}{2\beta} \|x - x_k\|^2 \right\} = \text{prox}_g^\beta (x_k) = P_g^\beta (x_k) $$
+
+**Proof**:   
+$P_g^\beta (x_k)$ 求次梯度**:
+
+$$ 0 \in \partial g(x_{k+1}) + \frac{1}{\beta}(x_{k+1} - x_k) \iff 0 \in \beta \partial g(x_{k+1}) + x_{k+1} - x_k $$
+
+$$ \iff x_k \in \beta \partial g(x_{k+1}) + x_{k+1} \iff x_k = (I + \beta \partial g)(x_{k+1}) $$
+
+$$ \iff x_{k+1}= (I + \beta \partial g)^{-1} （x_k） $$
+
+令 $\beta = c$，即得证。
+
+---
+
+### (3) $\min_x f(x) + g(x)$
+
+**求解：对x求梯度、次梯度，满足**:
+
+$$ 0 \in \nabla f(x) + \partial g(x) \iff -\nabla f(x) \in \partial g(x) \iff x - c\nabla f(x) \in x + c\partial g(x) $$
+
+$$ \iff (I - c\nabla f)(x) \in (I + c\partial g)(x) \iff x \in (I + c\partial g)^{-1} (I - c\nabla f)(x) $$
+
+$$ \iff x_{k+1} = \underbrace{(I + c\partial g)^{-1}}_{\text{Backward}} \underbrace{(I - c\nabla f)}_{\text{Forward}} (x_k) \quad \text{: Forward-Backward Splitting} $$
+
+**PG (Proximal Gradient) = GD + PPA**:
+
+$$ \begin{cases} \text{GD}: & \tilde{x}_k = x_k - a_k \nabla f(x_k) \\ \text{PPA}: & x_{k+1} = \arg\min_x \left\{ g(x) + \frac{1}{2\beta} \|x - \tilde{x}_k\|^2 \right\} \end{cases} $$
+
+若 $\nabla f(x)$ $L$-Lipschitz 连续，即 $\|\nabla f(x) - \nabla f(y)\| \le L \|x - y\|$
+
+则 $x_{k+1} = \arg\min_x \left\{ g(x) + \frac{1}{2} \|x - (x_k - \frac{1}{L} \nabla f(x_k))\|^2 \right\} = P_g^{\frac{1}{L}} \left(x_k - \frac{1}{L} \nabla f(x_k)\right) \quad (*)$
+
+----
+
+**Proof**:  
+
+**方法 1**  
+ 对其求梯度满足**:
+
+$$ 0 \in \partial g(x_{k+1}) + L \left[ x_{k+1} - \left( x_k - \frac{1}{L} \nabla f(x_k) \right) \right] \iff 0 \in \frac{1}{L} \partial g(x_{k+1}) + x_{k+1} - \left( x_k - \frac{1}{L} \nabla f(x_k) \right) $$
+
+$$ \iff x_k - \frac{1}{L} \nabla f(x_k) \in x_{k+1} + \frac{1}{L} \partial g(x_{k+1}) \iff \left(I - \frac{1}{L}\nabla f\right)(x_k) \in \left(I + \frac{1}{L}\partial g\right)(x_{k+1}) $$
+
+$$ \iff x_{k+1} = \left(I + \frac{1}{L}\partial g\right)^{-1} \left(I - \frac{1}{L}\nabla f\right) x_k $$
+
+（$c = \frac{1}{L}$ 即为 PG 显式表达）
+
+**方法 2**   
+用 $L$-Lipschitz 连续，使得 $f(x)$ 在 $x_k$ 处被二次函数严格上界化（泰勒展开），即：
+
+$$ f(x) \le f(y) + \langle \nabla f(y), x-y \rangle + \frac{L}{2} \|x - y\|^2 $$
+
+把 $x_k$ 代入：
+$$ f(x) \le f(x_k) + \langle \nabla f(x_k), x-x_k \rangle + \frac{L}{2} \|x - x_k\|^2 \quad $$
+
+把 $f(x)$ 代入 $\min_x f(x) + g(x)$：
+
+$$ x_{k+1} = \arg\min_x \left\{ g(x) + f(x_k) + \langle \nabla f(x_k), x-x_k \rangle + \frac{L}{2} \|x - x_k\|^2 \right\} \quad (**) $$
+
+**$(*)$ 和 $(**)$ 完全等价**:
+
+$$ \arg\min_x \left\{ g(x) + f(x_k) + \langle \nabla f(x_k), x-x_k \rangle + \frac{L}{2} \|x - x_k\|^2 \right\} \quad (**) $$
+
+$$ = \arg\min_x \left\{ g(x) + \langle \nabla f(x_k), x-x_k \rangle + \frac{L}{2} \|x - x_k\|^2 \right\} $$
+
+**用 ADMM $x^{k+1}$ 一次项合并到二次项技巧**:
+
+$$ = \arg\min_x \left\{ g(x) + \frac{L}{2} \left\| x - x_k + \frac{1}{L} \nabla f(x_k) \right\|^2 \right\} $$
+
+$$ = \arg\min_x \left\{ g(x) + \frac{L}{2} \left\| x - \left( x_k - \frac{1}{L} \nabla f(x_k) \right) \right\|^2 \right\} \quad (*) $$
+
+---
+
+### (4) $\min_x f(x) + g(x)$
+
+ **APG (Accelerated Proximal Gradient)**
+
+$$ \begin{cases} x_k = \arg\min_x \left\{ g(x) + \frac{L}{2} \|x - (y_k - \frac{1}{L} \nabla f(y_k))\|^2 \right\} = P_g^{\frac{1}{L}} \left(y_k - \frac{1}{L}\nabla f(y_k)\right) \\ t_{k+1} = \frac{1 + \sqrt{1 + 4t_k^2}}{2} \\ y_{k+1} = x_k + \frac{t_k - 1}{t_{k+1}} (x_k - x_{k-1}) \end{cases} $$
+
+* **$x_k$ 迭代式**：将动量预测点 $y_k$ 代入 PG 中 $x_{k+1} = P_g^{\frac{1}{L}} (x_k - \frac{1}{L}\nabla f(x_{k+1}))$ 即得
+  
+* **$t_{k+1}$ 迭代式**：APG 收敛性证明需能量系数 $t$ 满足：
+  $$ t_{k+1}^2 - t_{k+1} \le t_k^2 $$
+  为取最紧界，取等号 $t_{k+1}^2 - t_{k+1} = t_k^2$
+  解得 $t_{k+1} = \frac{1 + \sqrt{1 + 4t_k^2}}{2}$ （取正根）
+
+* **$y_{k+1}$ 迭代式**：动量预测点 $y_{k+1} = x_k + \beta_k (x_k - x_{k-1})$
+  Nesterov 加速中，$\beta_k = \frac{t_k - 1}{t_{k+1}}$ 即得
+
+---
+
+**Inexact APG**
+$$ \begin{cases} x_k \approx \arg\min_x \left\{ g(x) + f(y_k) + \langle x-y_k, \nabla f(y_k) \rangle + \frac{1}{2} \langle x-y_k, H_k(x-y_k) \rangle \right\} \\ t_{k+1} = \frac{1 + \sqrt{1 + 4t_k^2}}{2} \\ y_{k+1} = x_k + \frac{t_k - 1}{t_{k+1}} (x_k - x_{k-1}) \end{cases} $$
+
+where $H_k$ is self-adjoint positive definite linear operator.
+
+* **$x_k$ 迭代式**：将 $f(x)$ 在 $y_k$ 附近展开二阶泰勒展开
+  
+  $$ f(x) \approx f(y_k) + \langle \nabla f(y_k), x-y_k \rangle + \frac{1}{2} \langle x-y_k, \nabla^2 f(y_k)(x-y_k) \rangle $$
+
+  将 Hessian 矩阵 $\nabla^2 f(y_k)$ 换成 $H_k$，将 $f(x)$ 代回 $f(x) + g(x)$ 即得：
+
+  $$ x_k \approx \arg\min_x \left\{ g(x) + f(y_k) + \langle x-y_k, \nabla f(y_k) \rangle + \frac{1}{2} \langle x-y_k, H_k(x-y_k) \rangle \right\} $$
+  
+  $$ = \arg\min_x \left\{ g(x) + \frac{1}{2} \|x - (y_k - H_k^{-1}\nabla f(y_k))\|_{H_k}^2 \right\} $$
+
+  $$ = P_g^{H_k} \left(y_k - H_k^{-1}\nabla f(y_k)\right) $$
+
+  >注：加权范数定义 $\Vert{}v\Vert{}_{H_k}^2 = \langle v, H_k v \rangle$
+
+---
+## ADMM(Alternating Deriction Method of Multipliers)
+**模型：**
+* Consider the convex optimization problem with separable structure:
+  
 $$
 \boxed{
 \begin{aligned}
@@ -278,9 +432,33 @@ $$
 }
 $$
 
-> 注：$\lambda^k$: lagrange multiplier，$\rho$: penalty parameter
+where $f$ and $g$ are closed proper convex function, $A, B$ are linear operators.
 
----
+> 注：$\lambda^k$: lagrange multiplier，$\rho$: penalty parameter    
+>
+The augmented Lagrange Function: $L_\rho(x, y; \lambda) = f(x) + g(y) - \langle \lambda, Ax+By-C \rangle + \frac{\rho}{2}\|Ax+By-C\|^2$
+
+----
+
+### Proximal  ADMM
+  $$\begin{cases} x^{k+1} = \arg\min_x L_\rho(x, y^k; z^k) + \frac{1}{2} \|x - x^k\|_S^2 \\ 
+  y^{k+1} = \arg\min_y L_\rho(x^{k+1}, y; \lambda^k) + \frac{1}{2} \|y - y^k\|_T^2 \\ 
+  \lambda ^{k+1} = \lambda^k - \tau \rho (Ax^{k+1} + By^{k+1} -C) \end{cases}$$
+
+  where $\tau \in (0, \frac{1+\sqrt{5}}{2})$, $S$ and $T$ are self-adjoint positive semidefinite linear operators.
+  
+### Proximal Generalized ADMM
+
+
+$$ \begin{cases} 
+x^k = \arg\min_x \left\{ L_\rho(x, \tilde{y}^k; \tilde{\lambda}^k) + \frac{1}{2}\|x - \tilde{x}^k\|_S^2 \right\} \\ 
+\tilde{\lambda}^k = \tilde{\lambda}^k - \rho(Ax^k + B\tilde{y}^k - c) \\ 
+y^k = \arg\min_y \left\{ L_\rho(x^k, y; \tilde{\lambda}^k) + \frac{1}{2}\|y - \tilde{y}^k\|_T^2 \right\} \\ \tilde{w}^{k+1} = \tilde{w}^k + \sigma (w^k - \tilde{w}^k) \end{cases} $$
+
+the initial point $\tilde{w}^0 = (\tilde{x}^0, \tilde{y}^0, \tilde{\lambda}^0) \in \text{dom} f \times \text{dom} g \times \Lambda \quad \sigma \in (0, 2)$
+
+* 上一轮留下状态 $\tilde{w}^k = (\tilde{x}^k, \tilde{y}^k, \tilde{\lambda}^k)$，需计算预测值 $w^k = (x^k, y^k, \lambda^k)$
+----
 ### 所用技巧
 #### $x^{k+1}$ 一次项合并到二次项
 
@@ -555,9 +733,9 @@ $$
 \end{aligned}
 }
 $$
-
-### 例1
-
+---
+#### 例 1
+**原问题 (P)：**
 $$
 \boxed{
   \begin{aligned}
@@ -565,6 +743,162 @@ $$
   \text{s.t.}\quad & Ax - b =y
   \end{aligned}
 }
+$$
+
+
+$A \in \mathbb{R}^{m \times n}$
+$x \in \mathbb{R}^n$
+$\lambda, b, y \in \mathbb{R}^m$  
+$f^*(y) = \sup_x \{y^Tx - f(x)\} = -\inf_x \{f(x) - y^Tx\}$
+
+$$
+\begin{aligned}
+& \max_\lambda \min_{x,y} \quad L(x,y;\lambda) \\
+=& \max_\lambda \min_{x,y} \left\{ \|x\|_1 + \frac{\eta}{2}\|y\|_2^2 - \langle \lambda, Ax - b - y \rangle \right\} \\
+=& \max_\lambda \min_{x,y} \left\{ \|x\|_1 - \lambda^T Ax + \frac{\eta}{2}\|y\|_2^2 + \lambda^T y + \lambda^T b \right\} \\
+=& \max_\lambda \left\{ \min_x \{ \|x\|_1 - \lambda^T Ax \} + \min_y \left\{ \frac{\eta}{2}\|y\|_2^2 + \lambda^T y \right\} + \lambda^T b \right\} \\
+=& \max_\lambda \left\{ -f^*(A^T\lambda) - g^*_{\frac{\eta}{2}\|\cdot\|_2^2}(-\lambda) + \lambda^T b \right\} \\
+=& \min_\lambda \left\{ f^*(A^T\lambda) + g^*_{\frac{\eta}{2}\|\cdot\|_2^2}(-\lambda) - \lambda^T b \right\}
+\end{aligned}
+$$
+
+>注（共轭函数计算）：
+>   $f^*(A^T\lambda) = \delta_{\|A^T\lambda\|_\infty \le 1}(A^T\lambda)$   
+   $g^*_{\frac{\eta}{2}\|\cdot\|_2^2}(x) = \sup_y \left\{ x^Ty - \frac{\eta}{2}\|y\|_2^2 \right\}$  
+    $\because x^Ty - \frac{\eta}{2}\|y\|_2^2$ 为关于 $y$ 的凹函数  
+    $\therefore$ 梯度求上界，只需梯度为 $0$  
+    $\therefore x = \eta y \implies y^* = \frac{x}{\eta}$  
+    $\therefore g^*_{\frac{\eta}{2}\|\cdot\|_2^2}(x) = \frac{1}{\eta}\|x\|_2^2 - \frac{1}{2\eta}\|x\|_2^2 = \frac{1}{2\eta}\|x\|_2^2$
+
+代回原式：
+$$
+\therefore = \min_\lambda \left\{ \delta_{\|A^T\lambda\|_\infty \le 1}(A^T\lambda) + \frac{1}{2\eta}\|-\lambda\|_2^2 - \lambda^T b \right\}
+$$
+
+**对偶问题 (D)：**
+$$
+\ 
+\boxed{\begin{aligned}
+\min_\lambda \quad & \frac{1}{2\eta}\|\lambda\|_2^2 - \lambda^T b \\
+\text{s.t.} \quad & \|A^T\lambda\|_\infty \le 1
+\end{aligned}}
+
+$$
+
+
+
+**对偶问题化回原问题:**
+$$
+\boxed{\begin{aligned}
+\min_{\lambda,z} \quad & \delta_{\|z\|_\infty \le 1}(z) + \frac{1}{2\eta}\|\lambda\|_2^2 - \lambda^T b \\
+\text{s.t.} \quad & A^T\lambda = z
+\end{aligned}}
+$$
+
+$$\tilde{L}(\lambda, z; x) = \delta_{\|z\|_\infty \le 1}(z) + \frac{1}{2\eta}\|\lambda\|_2^2 - \lambda^T b - \langle x, z - A^T\lambda \rangle$$
+
+$$
+\begin{aligned}
+& \max_x \min_{\lambda,z} \tilde{L}(\lambda, z; x) \\
+=& \max_x \min_{\lambda,z} \left\{ \delta_{\|z\|_\infty \le 1}(z) + \frac{1}{2\eta}\|\lambda\|_2^2 - \lambda^T b - \langle x, z - A^T\lambda \rangle \right\} \\
+=& \max_x \left\{ \min_\lambda \left\{ \frac{1}{2\eta}\|\lambda\|_2^2 - \lambda^T b + x^T A^T \lambda \right\} + \min_z \{ \delta_{\|z\|_\infty \le 1}(z) - x^T z \} \right\} \\
+=& \max_x \left\{ \min_\lambda \left\{ \frac{1}{2\eta}\|\lambda\|_2^2 - (b - Ax)^T \lambda \right\} + \min_z \{ \delta_{\|z\|_\infty \le 1}(z) - x^T z \} \right\}
+\end{aligned}
+$$
+
+>注（共轭函数计算）：
+> 令 $m^*(b-Ax) = -\inf_\lambda \left\{ \frac{1}{2\eta}\|\lambda\|_2^2 - (b-Ax)^T\lambda \right\}$
+与上述思想一致，可得 $m^*(b-Ax) = \frac{\eta}{2}\|b-Ax\|_2^2$
+
+>令 $n^*(x) = -\inf_z \{ \delta_{\|z\|_\infty \le 1}(z) - x^Tz \} = \|x\|_1$
+
+代回原式：
+$$
+\begin{aligned}
+=& \max_x \{ -m^*(b-Ax) - n^*(x) \} \\
+=& \max_x \left\{ -\frac{\eta}{2}\|b-Ax\|_2^2 - \|x\|_1 \right\} \\
+=& \min_x \left\{ \|x\|_1 + \frac{\eta}{2}\|b-Ax\|_2^2 \right\}
+\end{aligned}
+$$
+
+**还原为原问题：**
+$$
+\Rightarrow 
+\boxed{\begin{aligned}
+\min \quad & \|x\|_1 + \frac{\eta}{2}\|y\|_2^2 \\
+\text{s.t.} \quad & Ax - b = y
+\end{aligned}}
+$$
+
+---
+
+#### 例 2
+
+**原问题 (P)：**
+$$
+\boxed{\begin{aligned}
+\min_{x,y} \quad & \|x\|_1^2 + \frac{\eta}{2}\|y\|_2 \\
+\text{s.t.} \quad & Ax - b = y
+\end{aligned}}
+$$
+
+$$L(x, y; \lambda) = \|x\|_1^2 + \frac{\eta}{2}\|y\|_2 - \langle \lambda, Ax - b - y \rangle$$
+
+
+$$
+\begin{aligned}
+& \max_\lambda \min_{x,y} L(x, y; \lambda) \\
+=& \max_\lambda \min_{x,y} \left\{ \|x\|_1^2 + \frac{\eta}{2}\|y\|_2 - \langle \lambda, Ax - b - y \rangle \right\} \\
+=& \max_\lambda \left\{ \min_x \{ \|x\|_1^2 - \lambda^T Ax \} + \min_y \left\{ \frac{\eta}{2}\|y\|_2 + \lambda^T y \right\} + \lambda^T b \right\}
+\end{aligned}
+$$
+
+>注：令 $f^*(A^T\lambda) = -\inf_x \{ \|x\|_1^2 - \lambda^T Ax \} = \frac{\|A^T\lambda\|_\infty^2}{4}$
+
+>$g^*(-\lambda) = -\inf_y \left\{ \frac{\eta}{2}\|y\|_2 + \lambda^T y \right\} = \delta_{\|\cdot\|_2 \le \frac{\eta}{2}}(-\lambda) = \delta_{\|\cdot\|_2 \le \frac{\eta}{2}}(\lambda)$
+
+$$
+\begin{aligned}
+=& \max_\lambda \left\{ -\frac{\|A^T\lambda\|_\infty^2}{4} - \delta_{\|\cdot\|_2 \le \frac{\eta}{2}}(\lambda) + \lambda^T b \right\} \\
+\Rightarrow& \min_\lambda \left\{ \frac{\|A^T\lambda\|_\infty^2}{4} + \delta_{\|\lambda\|_2 \le \frac{\eta}{2}}(\lambda) - \lambda^T b \right\}
+\end{aligned}
+$$
+
+**对偶问题化回原问题:**
+$$
+
+\boxed{\begin{aligned}
+\min_{\lambda,z} \quad & \frac{\|z\|_\infty^2}{4} + \delta_{\|\lambda\|_2 \le \frac{\eta}{2}}(\lambda) - \lambda^T b \\
+\text{s.t.} \quad & A^T\lambda = z
+\end{aligned}}
+$$
+$$\tilde{L}(z, \lambda; x) = \frac{\|z\|_\infty^2}{4} + \delta_{\|\lambda\|_2 \le \frac{\eta}{2}}(\lambda) - \lambda^T b - \langle x, z - A^T\lambda \rangle$$
+
+$$
+\begin{aligned}
+& \max_x \min_{\lambda,z} \tilde{L}(z, \lambda; x) \\
+=& \max_x \left\{ \min_\lambda \{ \delta_{\|\lambda\|_2 \le \frac{\eta}{2}}(\lambda) - (b-Ax)^T\lambda \} + \min_z \left\{ \frac{\|z\|_\infty^2}{4} - x^T z \right\} \right\}
+\end{aligned}
+$$
+
+>注：令 $m^*(b-Ax) = -\inf_\lambda \{ \delta_{\|\lambda\|_2 \le \frac{\eta}{2}}(\lambda) - (b-Ax)^T\lambda \} = \frac{\eta}{2}\|b-Ax\|_2$
+
+>注：令 $n^*(x) = -\inf_z \left\{ \frac{\|z\|_\infty^2}{4} - x^T z \right\} = \|x\|_1^2$
+
+$$
+\begin{aligned}
+=& \max_x \left\{ -\|x\|_1^2 - \frac{\eta}{2}\|b-Ax\|_2 \right\} \\
+\Rightarrow& \min_x \left\{ \|x\|_1^2 + \frac{\eta}{2}\|Ax-b\|_2 \right\}
+\end{aligned}
+$$
+
+**再次还原为原问题：**
+$$
+\Rightarrow 
+\boxed{\begin{aligned}
+\min_{x,y} \quad & \|x\|_1^2 + \frac{\eta}{2}\|y\|_2 \\
+\text{s.t.} \quad & Ax - b = y
+\end{aligned}}
 $$
 
 ## KKT条件
