@@ -32,6 +32,7 @@ Alternating Direction Method of Multipliers 所需知识点
       - [proximal mapping 中函数换为 $1,2,\\infty$ 范数怎么求](#proximal-mapping-中函数换为-12infty-范数怎么求)
       - [迭代项 $x^{k+1}$ 二次项 A, B 不为 I（单位阵 ）时如何化为 I](#迭代项-xk1-二次项-a-b-不为-i单位阵-时如何化为-i)
       - [p范数的对偶范数为q范数](#p范数的对偶范数为q范数)
+    - [Moreau Equation](#moreau-equation)
   - [对偶](#对偶)
     - [通过共轭函数将原问题化为对偶问题，再化为原问题](#通过共轭函数将原问题化为对偶问题再化为原问题)
   - [$$](#)
@@ -635,6 +636,39 @@ $$
 $$
 \|y\|_* = \sup_{\|x\|_p \le 1} \{y^T x\} = \|y\|_q
 $$
+
+### Moreau Equation
+
+---
+$$\mathrm{prox}_f^\gamma(x) + \gamma \mathrm{prox}_{f^*}^{\frac{1}{\gamma}}\left(\frac{x}{\gamma}\right) = x$$
+
+**Proof:**
+
+令 $z = \mathrm{prox}_f^\tau(x) = \arg\min_y \left\{ f(y) + \frac{1}{2\tau} \|y - x\|^2 \right\}$
+
+$$0 \in \partial f(z) + \frac{1}{\tau} (z - x)$$
+
+$$\frac{x - z}{\tau} \in \partial f(z) \xrightarrow{\text{凸共轭互逆性质(定理23.5推论)}} z \in \partial f^*\left(\frac{x - z}{\tau}\right)$$
+
+$$x \in \partial f^*\left(\frac{x - z}{\tau}\right) + x - z$$
+
+$$0 \in \partial f^*\left(\frac{x - z}{\tau}\right) + \tau \left(\frac{x - z}{\tau} + \frac{x}{\tau}\right)$$
+
+$$\Downarrow$$
+
+$$\frac{x - z}{\tau} = \mathrm{prox}_{f^*}^{\frac{1}{\tau}}\left(\frac{x}{\tau}\right)$$
+
+$$x = \tau \mathrm{prox}_{f^*}^{\frac{1}{\tau}}\left(\frac{x}{\tau}\right) + z$$
+
+$$= \mathrm{prox}_f^\tau(x) + \tau \mathrm{prox}_{f^*}^{\frac{1}{\tau}}\left(\frac{x}{\tau}\right)$$
+
+---
+
+令 $\tau = 1$，$f(x) = \|x\|_\infty$，用 $l_1$ 范数求范数偶为 $\infty$ 范数
+
+$$\therefore \mathrm{prox}_{\|\cdot\|_\infty}(x) = x - \mathrm{prox}_{\|\cdot\|_1}(x)$$
+
+$$\therefore \left( \mathrm{prox}_{\|\cdot\|_\infty}(x) \right)_i = x_i - \mathrm{sgn}(x_i) \max\{|x_i| - 1, 0\}$$
 
 ## 对偶
 ### 通过共轭函数将原问题化为对偶问题，再化为原问题
