@@ -1,0 +1,18 @@
+# Local secrets
+hermes密钥.txt
+.env
+.env.*
+!.env.example
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Python cache
+__pycache__/
+*.py[cod]

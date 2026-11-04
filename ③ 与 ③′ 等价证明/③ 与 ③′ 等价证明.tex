@@ -1,0 +1,157 @@
+
+\documentclass[UTF8,11pt,a4paper,openany]{ctexbook}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{geometry}
+\usepackage{fontspec,newunicodechar}
+
+\geometry{left=20mm,right=20mm,top=20mm,bottom=22mm}
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks[2]
+
+\newfontfamily\symbolfont{DejaVu Sans}
+\newunicodechar{③}{{\symbolfont\char"2462}}
+\newunicodechar{′}{{\symbolfont\char"2032}}
+
+\begin{document}
+
+\noindent\textbf{③ 与 ③′ 等价证明}
+
+\[
+\boxed{
+\begin{aligned}
+\min_{x,z}\quad & f(x)+g(z)\\
+\text{s.t.}\quad & Ax+Bz=b.
+\end{aligned}
+}
+\]
+
+\[
+\begin{aligned}
+L_c(x,z;y)
+&=f(x)+g(z)+\langle y,Ax+Bz-b\rangle\\
+&\quad+\frac{c}{2}\|Ax+Bz-b\|_2^2.
+\end{aligned}
+\]
+
+\noindent 一次项并入二次项，令 $u^k=\dfrac{y^k}{c}$，③迭代式可写为
+
+\[
+\left\{
+\begin{aligned}
+z^{k+1}
+&=\argmin_z\left\{
+   g(z)+\frac{c}{2}\|Ax^k+Bz-b+u^k\|_2^2
+  \right\},\\[6pt]
+x^{k+1}
+&=\argmin_x\left\{
+   f(x)+\frac{c}{2}
+   \left\|
+   \begin{aligned}
+   &Ax-(1-\rho)Ax^k\\[-2pt]
+   &\quad+\rho(Bz^{k+1}-b)+u^k
+   \end{aligned}
+   \right\|_2^2
+  \right\},\\[6pt]
+u^{k+1}
+&=u^k+Ax^{k+1}-(1-\rho)Ax^k
+  +\rho(Bz^{k+1}-b).
+\end{aligned}
+\right.
+\]
+
+\noindent 构造新算法③'
+
+\[
+\left\{
+\begin{aligned}
+\tilde{x}^{k}
+&=\argmin_x\left\{
+  f(x)+\frac{c}{2}
+  \left\|Ax+Bz^k-b+u^k\right\|_2^2
+  \right\},\\[7pt]
+\tilde{u}^k
+&=u^k+A\tilde{x}^k+Bz^k-b\qquad (1),\\[7pt]
+\tilde{z}^{k}
+&=\argmin_z\left\{
+  g(z)+\frac{c}{2}\|A\tilde{x}^k+Bz-b+\tilde{u}^k\|_2^2
+  \right\},\\[7pt]
+z^{k+1}
+&=(1-\rho)z^k+\rho\tilde{z}^k,\\[4pt]
+u^{k+1}
+&=(1-\rho)u^k+\rho\tilde{u}^k.
+\end{aligned}
+\right.
+\]
+
+\noindent 定义 $H^k=Bz^k-b+u^k$
+
+\noindent 由 $\tilde{u}^k$迭代式
+
+\[
+\begin{aligned}
+\tilde{u}^k
+&=u^k+A\tilde{x}^k+Bz^k-b\\
+&=A\tilde{x}^k+H^k\\
+\Rightarrow\quad H^k
+&=\tilde{u}^k-A\tilde{x}^k.
+\end{aligned}
+\]
+
+\noindent 把 $z^{k+1}$、$u^{k+1}$代入$H^{k+1}$
+\[
+\begin{aligned}
+H^{k+1}
+&=Bz^{k+1}-b+u^{k+1}\\[3pt]
+&=
+(1-\rho)Bz^k+\rho B\tilde{z}^k-b
+ +(1-\rho)u^k+\rho\tilde{u}^k\\[3pt]
+&=(1-\rho)(Bz^k-b+u^k)
+ +\rho(B\tilde{z}^k-b+\tilde{u}^k)\\[3pt]
+&=(1-\rho)H^k+\rho(B\tilde{z}^k-b+\tilde{u}^k)\\[3pt]
+&=(1-\rho)(\tilde{u}^k-A\tilde{x}^k)
+ +\rho(B\tilde{z}^k-b+\tilde{u}^k)\\[3pt]
+&=\tilde{u}^k-(1-\rho)A\tilde{x}^k
+ +\rho(B\tilde{z}^k-b).
+\end{aligned}
+\]
+
+\[
+\begin{aligned}
+\tilde{x}^{k+1}
+&=\argmin_x\left\{
+ f(x)+\frac{c}{2}
+ \left\|Ax+\tilde{u}^k-(1-\rho)A\tilde{x}^k
+ +\rho(B\tilde{z}^k-b)\right\|_2^2
+ \right\},\\[7pt]
+\tilde{u}^{k+1}
+&=A\tilde{x}^{k+1}+H^{k+1}\\
+&=A\tilde{x}^{k+1}+\tilde{u}^k
+ -(1-\rho)A\tilde{x}^k+\rho(B\tilde{z}^k-b).
+\end{aligned}
+\]
+
+\noindent 抹掉$\tilde{\phantom{x}}$
+
+\[
+\left\{
+\begin{aligned}
+z^k
+&=\argmin_z\left\{
+ g(z)+\frac{c}{2}\|Ax^k+Bz-b+u^k\|_2^2
+ \right\},\\[7pt]
+x^{k+1}
+&=\argmin_x\left\{
+ f(x)+\frac{c}{2}
+ \left\|Ax-(1-\rho)Ax^k+\rho(Bz^k-b)+u^k\right\|_2^2
+ \right\},\\[7pt]
+u^{k+1}
+&=Ax^{k+1}-(1-\rho)Ax^k
+ +\rho(Bz^{k+1}-b)+u^k.
+\end{aligned}
+\right.
+\]
+\noindent 即为③迭代式，即③ 与 ③′ 等价
+\end{document}
